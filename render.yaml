@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: school-ecosystem-api
+    runtime: python
+    plan: starter
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn config.wsgi:application -c gunicorn.conf.py"
+    healthCheckPath: /healthz
+    envVars:
+      - {key: PYTHON_VERSION, value: 3.12.3}
+      - {key: SECRET_KEY, generateValue: true}
+      - {key: DEBUG, value: "false"}
+      - {key: ALLOWED_HOSTS, sync: false}
+      - {key: DATABASE_URL, fromDatabase: {name: school-db, property: connectionString}}
+      - {key: CORS_ALLOWED_ORIGINS, sync: false}
+      - {key: CSRF_TRUSTED_ORIGINS, sync: false}
+      - {key: FRONTEND_URL, sync: false}
+      - {key: APP_PREFIX, value: UMZ}
+      - {key: OWNER_EMAIL, sync: false}
+      - {key: OWNER_PHONE, sync: false}
+      - {key: OWNER_INITIAL_PASSWORD, sync: false}
+      - {key: CELERY_TASK_ALWAYS_EAGER, value: "true"}
+      - {key: ENABLE_RLS, value: "true"}
+      - {key: FIELD_ENCRYPTION_KEY, sync: false}
+      - {key: ANTHROPIC_API_KEY, sync: false}
+      - {key: PAYSTACK_SECRET_KEY, sync: false}
+databases:
+  - name: school-db
+    plan: basic-256mb
