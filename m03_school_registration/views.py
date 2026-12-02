@@ -27,6 +27,29 @@ class ApplicationSerializer(serializers.ModelSerializer):
     def get_documents(self, obj):
         return [{"id": str(d.pk), "title": d.title, "file": d.file.url if d.file else None} for d in obj.documents.all()]
 
+    # The web frontend uses the short names (name, type, ...). Accept them on input and also return them.
+    def to_internal_value(self, data):
+        if hasattr(data, "copy"):
+            data = data.copy()
+        if "name" in data and "school_name" not in data:
+            data["school_name"] = data["name"]
+        if "type" in data and "school_type" not in data:
+            data["school_type"] = data["type"]
+        return super().to_internal_value(data)
+
+    def to_representation(self, obj):
+        out = super().to_representation(obj)
+        out["name"] = obj.school_name
+        out["type"] = obj.school_type
+        out["review_message"] = obj.info_request
+        out["rejection_reason"] = obj.decision_reason if obj.status == "REJECTED" else ""
+        out["possible_duplicates"] = obj.duplicate_hints
+        a = getattr(obj, "applicant", None)
+        if a is not None:
+            out["applicant_name"] = getattr(a, "full_name", "")
+            out["applicant_member_number"] = getattr(a, "member_number", "")
+        return out
+
 
 def own_app(request, pk):
     app = SchoolApplication.objects.filter(pk=pk, applicant=request.user).first()
