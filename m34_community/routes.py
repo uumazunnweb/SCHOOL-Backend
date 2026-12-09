@@ -72,7 +72,7 @@ class CastVote(SchoolView):
             raise forbidden("You are not eligible to vote on this proposal.")
         if Vote.objects.filter(proposal=pr, account=request.user).exists():
             raise ApiError("conflict", "You have already voted.", 409)
-        v = Vote.objects.create(school=request.school, proposal=pr, account=request.user, choice=request.data.get("choice", "ABSTAIN"), created_by=request.user)
+        Vote.objects.create(school=request.school, proposal=pr, account=request.user, choice=request.data.get("choice", "ABSTAIN"), created_by=request.user)
         audit("proposal.voted", actor=request.user, school=request.school, obj=pr, after={"voted": True})
         return Response({"recorded": True}, status=201)
 

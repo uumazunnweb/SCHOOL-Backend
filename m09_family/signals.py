@@ -7,6 +7,7 @@ from core.tenancy import bypass_tenancy
 def ensure_parent_access(school, account, student, by=None):
     """Linking a guardian gives them the 'parent' membership in THIS school only + a per-school PortalAccess."""
     from m02_memberships.models import Membership, Role
+
     from .models import PortalAccess
     with bypass_tenancy():
         role = Role.all_tenants.get(school=school, key="parent")

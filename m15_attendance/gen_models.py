@@ -2,9 +2,7 @@
 from django.conf import settings
 from django.db import models
 
-from core.fields import EncryptedTextField
-from core.models import BaseModel, TenantModel
-from core.numbers import next_number
+from core.models import TenantModel
 
 
 class AttendanceSession(TenantModel):

@@ -1,17 +1,9 @@
 # DEPLOY ON RENDER (step by step)
 Backend = Render Web Service + PostgreSQL. Frontend = static site on Whogohost (different domain), so CORS/CSRF origins come from env.
 
-## 0. Before the first deploy (important)
-This package has **no migration files** yet. On your computer:
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt
-export SECRET_KEY=dev DEBUG=true
-python manage.py makemigrations      # creates migrations/ in every app
-python manage.py migrate && pytest   # run the test-suite against SQLite/PostgreSQL
-git add -A && git commit -m "initial migrations"
-```
-Then set `AUTO_MAKEMIGRATIONS=false` on Render. (If you skip this, `build.sh` generates them on the server on first deploy; later model changes then need a committed migration.)
+## 0. Migrations
+Migrations are already generated and committed in every app. `build.sh` runs `migrate`, `apply_rls`, `seed_owner` and `seed_school`.
+Only if you change a model: run `makemigrations` locally and commit the files. Keep `AUTO_MAKEMIGRATIONS=false`.
 
 ## 1. Create
 1. New **PostgreSQL** (production needs a PAID database; Render's free Postgres expires, free web services sleep).
@@ -51,3 +43,11 @@ Then set `AUTO_MAKEMIGRATIONS=false` on Render. (If you skip this, `build.sh` ge
 4. Paystack dashboard: webhook URL `https://<service>/api/v1/webhooks/paystack`.
 5. Scheduled jobs (SLA, expiry, automation, webhooks, notifications): with Redis run a worker `celery -A config worker -B -l info`; without Redis, call the tasks from a Render Cron Job: `python manage.py shell -c "from m37_automation.tasks import tick, deliver_pending; tick(); deliver_pending()"`.
 6. Export OpenAPI: `python manage.py spectacular --file docs/openapi.yaml`.
+
+
+## DARUSSAHABA (single school) additions
+- Set `SCHOOL_NAME=DARUSSAHABA` (the one place the school name comes from) and `APP_PREFIX=DAR`.
+- GM/Owner: set `OWNER_EMAIL`, `OWNER_PHONE`, `OWNER_INITIAL_PASSWORD` in Render **only** (never in code). First login forces a password change. Remove `OWNER_INITIAL_PASSWORD` from Render afterwards.
+- `seed_school` creates the single school and makes the Owner its Principal. It is safe to run on every deploy.
+- Render free disk is **ephemeral**: uploaded files are lost on restart. Use a Render persistent disk or S3 (`AWS_*` variables) for uploads. Free web services sleep after inactivity; open the API URL once to wake it.
+- Rotate any secret that was ever pasted in chat or committed.

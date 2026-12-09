@@ -22,8 +22,17 @@ from m03_school_registration import services as appsvc
 from m03_school_registration.models import School, SchoolApplication
 from m03_school_registration.views import ApplicationSerializer
 
-from .models import (MemberNote, MergeRecord, Plan, PlatformAnnouncement, PlatformInvoice, SchoolFeatureFlag,
-                     SchoolSubscription, SupportAccess, SupportTicket)
+from .models import (
+    MemberNote,
+    MergeRecord,
+    Plan,
+    PlatformAnnouncement,
+    PlatformInvoice,
+    SchoolFeatureFlag,
+    SchoolSubscription,
+    SupportAccess,
+    SupportTicket,
+)
 
 
 class OwnerView(APIView):
@@ -383,8 +392,8 @@ class SystemHealth(OwnerView):
         from django.db import connection
         with connection.cursor() as c:
             c.execute("SELECT 1")
-        from m39_integrations.models import OutboxEvent, WebhookDelivery
         from m37_automation.models import Notification
+        from m39_integrations.models import OutboxEvent, WebhookDelivery
         with bypass_tenancy():
             return Response({"db": "ok", "outbox_pending": OutboxEvent.objects.filter(dispatched_at__isnull=True).count(),
                              "webhook_failures": WebhookDelivery.objects.filter(status="FAILED").count(),

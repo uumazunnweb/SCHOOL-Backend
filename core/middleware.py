@@ -1,5 +1,4 @@
 import hashlib
-import json
 import uuid
 
 from django.http import HttpResponse, JsonResponse
@@ -24,7 +23,7 @@ class RequestContextMiddleware:
             response = self.get_response(request)
         finally:
             request_ctx.reset(token)
-            from .tenancy import _bypass, _school, _guc
+            from .tenancy import _bypass, _guc, _school
             _school.set(None)
             _bypass.set(False)
             _guc("app.school_id", "")

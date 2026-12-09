@@ -31,9 +31,9 @@ def resolve_access(request, school_id):
     cached = getattr(request, "_school_access", None)
     if cached and str(cached[0].pk) == str(school_id):
         return cached
+    from core.tenancy import bypass_tenancy
     from m02_memberships.models import Membership
     from m03_school_registration.models import School
-    from core.tenancy import bypass_tenancy
     school = School.objects.filter(pk=school_id).first()
     if not school:
         raise ApiError("not_found", "School not found.", 404)

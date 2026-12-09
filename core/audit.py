@@ -57,6 +57,7 @@ class AuditEvent(models.Model):
 
 def _json_safe(v):
     import json
+
     from django.core.serializers.json import DjangoJSONEncoder
     return None if v is None else json.loads(json.dumps(v, cls=DjangoJSONEncoder, default=str))
 

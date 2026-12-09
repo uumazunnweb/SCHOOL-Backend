@@ -4,7 +4,6 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.pagination import StandardPagination
-from m02_memberships.views import SchoolView
 
 from .models import Notification, NotificationPreference
 

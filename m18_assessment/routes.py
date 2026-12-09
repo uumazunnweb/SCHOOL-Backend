@@ -1,10 +1,9 @@
+from django.urls import path
 from rest_framework.response import Response
 
-from core.audit import audit
 from core.errors import ApiError, not_found
 from core.scope import ensure_class_access
 from m02_memberships.views import SchoolView
-from django.urls import path
 
 from . import services
 from .models import Assessment, ScoreEntry, ScoreImportJob

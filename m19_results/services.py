@@ -13,7 +13,16 @@ from core.notify import notify
 from core.workflow import StateMachine
 
 from . import engine
-from .models import (FROZEN, SHEET_WORKFLOW, CalculationLog, ResultCorrection, ResultReview, ResultSheet, SubjectResult, TermResult)
+from .models import (
+    FROZEN,
+    SHEET_WORKFLOW,
+    CalculationLog,
+    ResultCorrection,
+    ResultReview,
+    ResultSheet,
+    SubjectResult,
+    TermResult,
+)
 
 SM = StateMachine("result_sheet", SHEET_WORKFLOW)
 
@@ -183,23 +192,23 @@ def submit(sheet, user):
     if incomplete:
         raise ApiError("validation_error", f"{incomplete} student(s) have incomplete results. Fix missing scores first.",
                        extra={"incomplete": incomplete, "issues": sheet_issues(sheet)[:50]})
-    SM.apply(sheet, "SUBMITTED", user=user, extra={"submitted_by": user, "submitted_at": timezone.now()})
+    SM.apply(sheet, "SUBMITTED", field="state", user=user, extra={"submitted_by": user, "submitted_at": timezone.now()})
     ResultReview.objects.create(school=sheet.school, sheet=sheet, reviewer=user, decision="SUBMITTED", created_by=user)
     return sheet
 
 
 def start_review(sheet, user):
-    SM.apply(sheet, "UNDER_REVIEW", user=user)
+    SM.apply(sheet, "UNDER_REVIEW", field="state", user=user)
     return sheet
 
 
 def review(sheet, user, decision, note=""):
     if sheet.state == "SUBMITTED":
-        SM.apply(sheet, "UNDER_REVIEW", user=user, save=True)
+        SM.apply(sheet, "UNDER_REVIEW", field="state", user=user, save=True)
     if decision == "approve":
-        SM.apply(sheet, "APPROVED", user=user, extra={"approved_by": user, "approved_at": timezone.now()}, reason=note)
+        SM.apply(sheet, "APPROVED", field="state", user=user, extra={"approved_by": user, "approved_at": timezone.now()}, reason=note)
     elif decision == "return":
-        SM.apply(sheet, "SCORES_ENTERING", user=user, reason=note)
+        SM.apply(sheet, "SCORES_ENTERING", field="state", user=user, reason=note)
     else:
         raise ApiError("validation_error", "decision must be approve or return.")
     ResultReview.objects.create(school=sheet.school, sheet=sheet, reviewer=user, decision="APPROVED" if decision == "approve" else "RETURNED", note=note, created_by=user)
@@ -209,12 +218,12 @@ def review(sheet, user, decision, note=""):
 def lock(sheet, user):
     if SubjectResult.objects.filter(sheet=sheet, complete=False).exists():
         raise ApiError("validation_error", "Cannot lock a sheet with incomplete results.")
-    SM.apply(sheet, "LOCKED", user=user, extra={"locked_at": timezone.now()})
+    SM.apply(sheet, "LOCKED", field="state", user=user, extra={"locked_at": timezone.now()})
     return sheet
 
 
 def publish(sheet, user):
-    SM.apply(sheet, "PUBLISHED", user=user, extra={"published_at": timezone.now()})
+    SM.apply(sheet, "PUBLISHED", field="state", user=user, extra={"published_at": timezone.now()})
     return sheet
 
 

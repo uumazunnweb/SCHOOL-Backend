@@ -20,9 +20,7 @@ ROLE_TEMPLATES = {
         "curriculum.*.view": "assigned_classes", "lessons.*": "assigned_classes", "hifz.*": "assigned_classes",
         "attendance.*": "assigned_classes", "timetable.*.view": "school", "assignments.*": "assigned_classes",
         "assessment.*": "assigned_classes", "results.*.view": "assigned_classes", "results.*.create": "assigned_classes",
-        "results.*.update": "assigned_classes", "communication.*": "assigned_classes", "events.*.view": "school",
-        "library.*.view": "school", "lms.*": "assigned_classes", "community.*": "school", "ai.use": "school",
-        "health.alert.view": "assigned_classes", "documents.*.view": "own"}},
+        "results.*.update": "assigned_classes", "communication.*": "assigned_classes"}},
     "class_teacher": {"name": "Class Teacher", "permissions": {
         "students.student.view": "assigned_classes", "students.student.update": "assigned_classes",
         "attendance.*": "assigned_classes", "results.*": "assigned_classes", "reports.*": "assigned_classes",

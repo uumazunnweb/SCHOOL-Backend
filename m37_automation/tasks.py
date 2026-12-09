@@ -31,13 +31,13 @@ def _alert(school, kind, severity, title, rtype="", rid="", detail=""):
 
 def run_builtin_rules(school):
     """Rules every school gets (configurable via AutomationRule enabled flags)."""
+    from core.notify import notify
+    from m06_foundation.models import Term
+    from m19_results.models import ResultSheet
     from m21_fees.models import Invoice
+    from m25_communication.models import Request
     from m26_documents.models import Document
     from m30_assets.models import MaintenanceSchedule
-    from m19_results.models import ResultSheet
-    from m06_foundation.models import Term
-    from m25_communication.models import Request
-    from core.notify import notify
     today = timezone.now().date()
     out = {"fees_overdue": 0, "docs_expiring": 0, "maintenance_due": 0, "result_deadline": 0, "sla_overdue": 0}
     for inv in Invoice.objects.filter(state__in=["ISSUED", "PARTIAL"], due_date__lt=today):

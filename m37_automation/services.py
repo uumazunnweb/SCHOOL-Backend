@@ -1,4 +1,3 @@
-from django.utils import timezone
 
 from core import providers
 from core.models import Translation  # noqa: F401

@@ -1,4 +1,5 @@
 # MODULE COVERAGE (honest status)
+> **DARUSSAHABA single-school edition:** school applications / multi-school routes are removed (see REMOVED.md). Older sections below that mention them are historical.
 
 **Source note.** The 29 PAGE `.txt` specifications and the Master Source of Truth were referenced in the build prompt, but only the `.docx` conversation, the BACKEND prompt and the screenshots zip were available when this was built. Coverage below is mapped from the docx + prompt. Where a page's bullet list was not visible, the model/endpoint follows the docx description and is listed under "Needs review against the PAGE files".
 

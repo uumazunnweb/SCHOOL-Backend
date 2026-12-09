@@ -47,7 +47,8 @@ def test_confirmation_is_user_bound(two_schools):
     provider.set_provider(fake)
     c = login("pa@a.test")
     r = c.post(f"/api/v1/s/{two_schools['a'].pk}/ai/command", {"text": "task"}, format="json").json()
-    add_member(two_schools["a"], two_schools["ra"], "teacher", "t@a.test")
+    add_member(two_schools["a"], two_schools["ra"], "class_teacher", "t@a.test")
     c2 = login("t@a.test")
-    assert c2.post(f"/api/v1/s/{two_schools['a'].pk}/ai/confirm", {"action_id": r["action_id"]}, format="json").status_code == 404
+    _x = c2.post(f"/api/v1/s/{two_schools['a'].pk}/ai/confirm", {"action_id": r["action_id"]}, format="json")
+    assert _x.status_code == 404
     provider.set_provider(None)

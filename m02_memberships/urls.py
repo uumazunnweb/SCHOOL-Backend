@@ -14,6 +14,9 @@ school_urlpatterns = [
     path("members", v.MemberList.as_view()),
     path("members/<uuid:pk>", v.MemberDetail.as_view()),
     path("members/<uuid:pk>/password-reset-requests", v.MemberResetRequest.as_view()),
+    path("people", v.PeopleList.as_view()),
+    path("people/<uuid:account_id>/assign-role", v.PersonAssignRole.as_view()),
+    path("people/<uuid:account_id>/revoke", v.PersonRevoke.as_view()),
     path("roles", v.RoleList.as_view()),
     path("roles/<uuid:pk>", v.RoleDetail.as_view()),
 ]

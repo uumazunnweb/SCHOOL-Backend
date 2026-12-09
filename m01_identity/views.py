@@ -1,6 +1,4 @@
 from django.utils import timezone
-from rest_framework import status
-from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -8,13 +6,17 @@ from rest_framework.views import APIView
 
 from core.audit import audit
 from core.errors import ApiError
-from core.pagination import paginate_list
-from core.permissions import Authed
 
 from . import services
 from .models import Account, LoginEvent, PasswordResetRequest, RefreshSession
-from .serializers import (LoginEventSerializer, LoginSerializer, ProfileUpdateSerializer, RegisterSerializer,
-                          SessionSerializer, UserSerializer)
+from .serializers import (
+    LoginEventSerializer,
+    LoginSerializer,
+    ProfileUpdateSerializer,
+    RegisterSerializer,
+    SessionSerializer,
+    UserSerializer,
+)
 
 
 def _ctx(request):

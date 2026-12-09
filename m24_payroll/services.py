@@ -1,7 +1,5 @@
-from decimal import Decimal as D
 
 from django.db import transaction
-from django.utils import timezone
 
 from core.audit import audit
 from core.errors import ApiError
@@ -21,7 +19,7 @@ def _items_total(items, gross):
 @transaction.atomic
 def calculate(run, user):
     """Staff data + salary structure + approved leave/overtime/advances -> gross/net + validation flags (nothing approved here)."""
-    from m10_staff.models import LeaveRequest, StaffRecord
+    from m10_staff.models import LeaveRequest
 
     from .models import OvertimeRecord, PayRun, PayRunLine, SalaryAdvance, StaffSalary
     PayRunLine.objects.filter(run=run).delete()
@@ -74,8 +72,9 @@ def ensure_approvable(run):
 
 
 def process(run, user):
-    from .models import PayRunLine, Payslip, SalaryAdvance
     from core.numbers import next_number  # noqa: F401
+
+    from .models import PayRunLine, Payslip, SalaryAdvance
     for l in PayRunLine.objects.filter(run=run).select_related("staff"):
         Payslip.objects.get_or_create(school=run.school, line=l, defaults={"staff": l.staff, "created_by": user})
         for adv in SalaryAdvance.objects.filter(staff=l.staff, state="REPAYING", balance_kobo__gt=0):

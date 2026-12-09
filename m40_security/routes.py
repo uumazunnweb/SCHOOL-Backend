@@ -4,7 +4,7 @@ from django.urls import path
 from rest_framework.response import Response
 
 from core.audit import AuditEvent, audit
-from core.errors import ApiError, not_found
+from core.errors import not_found
 from core.models import SensitiveAccessLog
 from core.pagination import StandardPagination
 from m02_memberships.views import SchoolView
@@ -48,8 +48,8 @@ class PersonExport(SchoolView):
         if not req or not req.student_id:
             raise not_found("Approved export request not found.")
         s = Student.objects.get(pk=req.student_id)
-        from m19_results.models import SubjectResult
         from m15_attendance.models import AttendanceRecord
+        from m19_results.models import SubjectResult
         data = {"student": {"name": f"{s.first_name} {s.last_name}", "student_id": s.student_id, "admission_no": s.admission_no, "dob": str(s.dob)},
                 "results": list(SubjectResult.objects.filter(student=s, sheet__state="PUBLISHED").values("subject__name", "total", "grade")),
                 "attendance": list(AttendanceRecord.objects.filter(student=s).values("date", "status_code"))}

@@ -7,6 +7,7 @@ class Config(AppConfig):
 
     def ready(self):
         from core.registry import register
+
         from .spec import SPECS
         for s in SPECS:
             register(s)

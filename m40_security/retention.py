@@ -1,7 +1,6 @@
 """Retention job: ONLY the Owner triggers it (POST /owner/retention/run). Archived records past policy are purged."""
 from datetime import timedelta
 
-from django.apps import apps
 from django.utils import timezone
 
 from core.audit import audit

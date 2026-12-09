@@ -1,5 +1,4 @@
 """End-to-end: scores -> compile -> submit -> approve -> lock -> publish, plus lock protection and corrections."""
-import pytest
 
 from core.tenancy import school_context
 from tests.conftest import login

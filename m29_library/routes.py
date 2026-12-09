@@ -8,7 +8,7 @@ from core.audit import audit
 from core.errors import ApiError, not_found
 from m02_memberships.views import SchoolView
 
-from .models import BookCopy, Fine, Loan, LibraryMember
+from .models import BookCopy, Fine, LibraryMember, Loan
 
 LOAN_DAYS, FINE_PER_DAY_KOBO, MAX_RENEWALS = 14, 5000, 2
 

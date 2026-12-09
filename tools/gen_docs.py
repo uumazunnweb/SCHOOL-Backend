@@ -5,7 +5,7 @@ import sys
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(__file__))
-from gen_modules import app_key, kebab_plural, snake  # noqa: E402
+from gen_modules import app_key, snake  # noqa: E402
 from spec_data import MODULES  # noqa: E402
 
 from core.permission_codes import PermSet  # noqa: E402

@@ -1,7 +1,6 @@
 import hashlib
 import secrets
 
-from django.conf import settings
 from django.urls import path
 from django.utils import timezone
 from rest_framework.response import Response

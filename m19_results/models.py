@@ -5,7 +5,6 @@ from core.errors import ApiError
 from core.models import TenantModel
 
 from .gen_models import *  # noqa: F401,F403  (ResultRule, ReportComment)
-
 from .models_workflow import FROZEN, SHEET_STATES, SHEET_WORKFLOW  # noqa: E402,F401
 
 

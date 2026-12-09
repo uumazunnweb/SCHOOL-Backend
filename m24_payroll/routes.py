@@ -1,7 +1,6 @@
 from django.urls import path
 from rest_framework.response import Response
 
-from core.audit import audit
 from core.errors import not_found
 from core.models import SensitiveAccessLog
 from m02_memberships.views import SchoolView

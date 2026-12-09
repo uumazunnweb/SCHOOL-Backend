@@ -1,5 +1,4 @@
 """Custom rule evaluation: trigger names map to simple, safe condition checks and actions (no code execution)."""
-from django.utils import timezone
 
 from core.notify import notify
 

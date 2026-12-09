@@ -2,12 +2,10 @@
 call runs as the requesting user with that user's scopes. READ tools execute immediately. WRITE tools only
 create a pending confirmation. There is deliberately NO tool to approve, publish, vote, edit grades, run
 payroll, make disciplinary/medical decisions or send official communication."""
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import timedelta
-from decimal import Decimal as D
 from typing import Callable
 
-from django.apps import apps
 from django.db.models import Count, Q, Sum
 from django.utils import timezone
 

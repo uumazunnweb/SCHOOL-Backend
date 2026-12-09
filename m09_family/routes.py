@@ -1,5 +1,3 @@
-import hashlib
-import secrets
 from datetime import timedelta
 
 from django.urls import path
@@ -9,14 +7,11 @@ from rest_framework.views import APIView
 
 from core.audit import audit
 from core.errors import ApiError, not_found
-from core.notify import notify
-from core.pagination import StandardPagination
 from core.tenancy import bypass_tenancy, school_context
 from m01_identity.services import normalize_phone
 from m02_memberships.views import SchoolView
 
-from .models import Family, FamilyMember, LinkHistory, LinkRequest, PortalAccess, PortalAccessEvent, StudentGuardian
-from .signals import ensure_parent_access
+from .models import Family, FamilyMember, LinkRequest, PortalAccess, PortalAccessEvent, StudentGuardian
 
 
 # ----------------------------------------------------------- platform level (parent, no school context yet)

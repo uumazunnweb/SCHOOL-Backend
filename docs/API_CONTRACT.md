@@ -1,4 +1,5 @@
 # Umazun School System - API CONTRACT (binding for the frontend)
+> **DARUSSAHABA single-school edition:** school applications / multi-school routes are removed (see REMOVED.md). Older sections below that mention them are historical.
 
 Base `/api/v1/`. JSON, UTF-8. Dates ISO-8601, timestamps UTC `Z`. Money = integer **kobo** + `currency` (NGN). IDs = UUID.
 Auth: `Authorization: Bearer <access>` (access 15 min, refresh rotating 30 days). Language: `Accept-Language: en|ha` or `?lang=`.

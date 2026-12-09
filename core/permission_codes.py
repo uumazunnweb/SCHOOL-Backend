@@ -5,11 +5,16 @@ ACTIONS = ["view", "create", "update", "archive", "approve", "export", "assign"]
 
 
 def _matches(pattern: str, code: str) -> bool:
+    """'*' = everything; 'a.*' = anything under a; a middle '*' (a.*.view) matches exactly one segment."""
     if pattern == "*" or pattern == code:
         return True
-    if pattern.endswith(".*"):
-        return code.startswith(pattern[:-1])
-    return False
+    ps, cs = pattern.split("."), code.split(".")
+    for i, seg in enumerate(ps):
+        if seg == "*" and i == len(ps) - 1:
+            return len(cs) > i
+        if i >= len(cs) or (seg != "*" and seg != cs[i]):
+            return False
+    return len(ps) == len(cs)
 
 
 def _spec(pattern: str) -> int:

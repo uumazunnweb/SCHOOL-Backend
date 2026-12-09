@@ -86,11 +86,13 @@ def find_duplicates(full_name, email, phone):
 
 
 @transaction.atomic
-def register_account(*, full_name, password, email=None, phone=None, account_type="person", confirm_not_duplicate=False):
+def register_account(*, full_name, password, email=None, phone=None, address="", account_type="person", confirm_not_duplicate=False):
     email = (email or "").strip().lower() or None
     phone = normalize_phone(phone)
-    if not (email or phone):
-        raise ApiError("validation_error", "Provide an email or a phone number.", fields={"email": ["Required if no phone."]})
+    if not phone:
+        raise ApiError("validation_error", "A phone number is required.", fields={"phone": ["Required."]})
+    if not (address or "").strip():
+        raise ApiError("validation_error", "An address is required.", fields={"address": ["Required."]})
     if account_type not in ("person", "teacher"):
         raise ApiError("validation_error", "Invalid account type.", fields={"account_type": ["Invalid."]})
     validate_password(password, email=email, phone=phone)
@@ -98,7 +100,8 @@ def register_account(*, full_name, password, email=None, phone=None, account_typ
     if hits and not confirm_not_duplicate:
         raise ApiError("conflict", "A similar account may already exist.", 409,
                        extra={"code_detail": "possible_duplicate", "matches": hits})
-    acc = Account.objects.create_account(full_name.strip(), password, email=email, phone=phone, account_type=account_type)
+    acc = Account.objects.create_account(full_name.strip(), password, email=email, phone=phone, account_type=account_type,
+                                         address=address.strip())
     audit("account.registered", actor=acc, scope="platform", obj=acc, after={"member_number": acc.member_number,
           "possible_duplicate_confirmed": bool(hits)})
     return acc

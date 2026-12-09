@@ -2,11 +2,11 @@
 set -o errexit
 pip install -r requirements.txt
 python manage.py collectstatic --noinput
-# FIRST DEPLOY ONLY: migrations are not pre-generated in this package. Generate them locally, commit them,
-# then set AUTO_MAKEMIGRATIONS=false. (See docs/DEPLOY_RENDER.md.)
-if [ "${AUTO_MAKEMIGRATIONS:-true}" = "true" ]; then
+# Migrations are committed in each app. Only generate them if you changed a model (then commit them).
+if [ "${AUTO_MAKEMIGRATIONS:-false}" = "true" ]; then
   python manage.py makemigrations --noinput
 fi
 python manage.py migrate --noinput
 python manage.py apply_rls
-python manage.py seed_owner
+python manage.py seed_owner     # GM/Owner from OWNER_* env vars (forced password change at first login)
+python manage.py seed_school    # the single school (name from SCHOOL_NAME); idempotent

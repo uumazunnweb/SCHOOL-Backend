@@ -1,4 +1,5 @@
 # Umazun School System - Backend
+> **DARUSSAHABA:** single school (see README_HA.md, REMOVED.md).
 Django 5 + DRF + PostgreSQL modular monolith, 42 module apps, multi-tenant (school_id + RLS), Bearer-token auth.
 
 - `docs/` API_CONTRACT, DATA_MODEL, PERMISSIONS_MATRIX, WORKFLOWS, EVENTS, DECISIONS, DEPLOY_RENDER, MODULE_COVERAGE (read the honesty notes), FRONTEND_NOTES

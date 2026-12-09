@@ -9,7 +9,7 @@ from core.notify import notify
 from core.registry import on_state
 
 from . import services
-from .models import EmergencyAck, EmergencyAlert, Request
+from .models import Request
 
 
 @receiver(post_save, sender=Request)

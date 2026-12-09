@@ -53,7 +53,7 @@ class Command(BaseCommand):
             comps = [{"key": "assignment", "name": "Assignment", "max_score": 10, "weight": 10, "group": "CA"}, {"key": "test1", "name": "Test 1", "max_score": 10, "weight": 10, "group": "CA"},
                      {"key": "test2", "name": "Test 2", "max_score": 10, "weight": 10, "group": "CA"}, {"key": "classwork", "name": "Classwork", "max_score": 5, "weight": 5, "group": "CA"},
                      {"key": "practical", "name": "Practical", "max_score": 5, "weight": 5, "group": "CA"}, {"key": "exam", "name": "Exam", "max_score": 60, "weight": 60, "group": "EXAM"}]
-            rule = ResultRule.objects.create(school=school, name="Default JSS (CA 40 / Exam 60)", version="1.0", is_active=True, config={"components": comps, "pass_mark": 40, "ranking_mode": "competition", "gpa_enabled": True})
+            ResultRule.objects.create(school=school, name="Default JSS (CA 40 / Exam 60)", version="1.0", is_active=True, config={"components": comps, "pass_mark": 40, "ranking_mode": "competition", "gpa_enabled": True})
             math = Subject.objects.create(school=school, name="Mathematics", code="MATH", kind="SUBJECT", max_score=100, pass_mark=40, credit=1)
             kit = Subject.objects.create(school=school, name="Kitabuttauhid", code="KTB", kind="BOOK", max_score=100, pass_mark=40, credit=1)
             ClassSubject.objects.create(school=school, school_class=cls, subject=math, teacher=staff, session=sess, term=term)

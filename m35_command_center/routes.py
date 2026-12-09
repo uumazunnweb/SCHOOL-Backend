@@ -1,7 +1,6 @@
 """Command Center: READS and AGGREGATES only. Owns no transactional data. See -> Understand -> Act."""
 from datetime import timedelta
 
-from django.db.models import Count, Q
 from django.urls import path
 from django.utils import timezone
 from rest_framework.response import Response
@@ -10,7 +9,7 @@ from core.audit import AuditEvent
 from core.permission_codes import scope_for
 from m02_memberships.views import SchoolView
 
-from .models import Alert, ApprovalRequest, DailyBriefing, ExceptionItem, Insight, Task
+from .models import Alert, ApprovalRequest, DailyBriefing, ExceptionItem, Task
 
 
 def _can(request, code):
@@ -160,8 +159,8 @@ class Briefing(SchoolView):
 
     def _build(self, request, kind):
         data = {}
-        from m15_attendance.models import AttendanceRecord
         from m13_lessons.models import Lesson
+        from m15_attendance.models import AttendanceRecord
         from m21_fees.models import Invoice
         from m25_communication.models import Request
         today = timezone.now().date()
@@ -220,9 +219,9 @@ class Drilldown(SchoolView):
     perm = {"GET": "attendance.attendance_record.view"}
 
     def get(self, request, school_id):
+        from m08_students.models import Student
         from m11_classes.models import SchoolClass
         from m15_attendance.services import student_summary
-        from m08_students.models import Student
         level, ref = request.query_params.get("level", "school"), request.query_params.get("id")
         if level == "school":
             return Response({"level": "campus", "items": [{"id": str(c.pk), "name": c.name} for c in __import__("m06_foundation.models", fromlist=["Campus"]).Campus.objects.all()]})

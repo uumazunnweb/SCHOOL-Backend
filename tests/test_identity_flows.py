@@ -2,12 +2,16 @@ from rest_framework.test import APIClient
 
 
 def reg(c, **kw):
-    return c.post("/api/v1/auth/register", {"full_name": "Aisha Bello", "password": "Str0ng#Pass99", **kw}, format="json")
+    body = {"full_name": "Aisha Bello", "password": "Str0ng#Pass99", "address": "Birnin Kebbi", **kw}
+    if "phone" not in kw:
+        # phone is required now; derive a unique one from the e-mail so older cases keep their meaning
+        body["phone"] = "0803" + str(abs(hash(kw.get("email", "x"))) % 10**7).zfill(7)
+    return c.post("/api/v1/auth/register", body, format="json")
 
 
 def test_register_login_member_number(db):
     c = APIClient()
-    r = reg(c, phone="08031234567", account_type="teacher")
+    r = reg(c, phone="08031234567")
     assert r.status_code == 201
     u = r.json()["user"]
     assert u["member_number"].startswith("UMZ-M-") and u["phone"] == "+2348031234567" and u["email_verified"] is False
@@ -41,7 +45,7 @@ def test_refresh_rotation_and_reuse_detection(db):
 
 def test_owner_only_password_reset(db, two_schools):
     from m01_identity.models import Account
-    owner = Account.objects.create_account("Owner", "Own3r#Pass99", email="o@x.test", is_platform_owner=True)
+    Account.objects.create_account("Owner", "Own3r#Pass99", email="o@x.test", is_platform_owner=True)
     oc = APIClient()
     tok = oc.post("/api/v1/auth/login", {"identifier": "o@x.test", "password": "Own3r#Pass99"}, format="json").json()
     oc.credentials(HTTP_AUTHORIZATION=f"Bearer {tok['access']}")

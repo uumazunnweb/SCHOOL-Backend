@@ -1,5 +1,5 @@
 from django.http import Http404
-from rest_framework import exceptions, status
+from rest_framework import exceptions
 from rest_framework.response import Response
 
 from .context import get_ctx
@@ -59,7 +59,7 @@ def exception_handler(exc, context):
     elif isinstance(exc, exceptions.ParseError):
         message = "Malformed request body."
     else:
-        from rest_framework.views import exception_handler as drf_handler
+        from rest_framework.views import exception_handler as drf_handler  # lazy: avoids circular import at app load
         resp = drf_handler(exc, context)
         if resp is None:
             return None  # let Django return 500 (never leak internals)

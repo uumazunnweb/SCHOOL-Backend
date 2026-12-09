@@ -37,6 +37,8 @@ CORS_ALLOW_HEADERS = [
 CORS_EXPOSE_HEADERS = ["x-request-id"]
 FRONTEND_URL = env("FRONTEND_URL", "http://localhost:3000")
 APP_PREFIX = env("APP_PREFIX", "UMZ")
+# DARUSSAHABA is a SINGLE-school installation: one school record, created by `manage.py seed_school`.
+SCHOOL_NAME = env("SCHOOL_NAME", "DARUSSAHABA")
 
 INSTALLED_APPS = [
     "django.contrib.auth",

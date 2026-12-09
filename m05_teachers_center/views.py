@@ -1,4 +1,3 @@
-from datetime import timedelta
 
 from django.conf import settings
 from django.db.models import Q
@@ -15,8 +14,15 @@ from m02_memberships.services import create_invitation
 from m02_memberships.views import SchoolView
 
 from . import services
-from .models import (TeacherAccessLog, TeacherDocument, TeacherProfile, TeacherReport, TeacherShortlist, Vacancy,
-                     VacancyApplication)
+from .models import (
+    TeacherAccessLog,
+    TeacherDocument,
+    TeacherProfile,
+    TeacherReport,
+    TeacherShortlist,
+    Vacancy,
+    VacancyApplication,
+)
 
 PUBLIC_FIELDS = ["id", "member_number", "name", "photo", "headline", "bio", "subjects", "levels", "qualifications",
                  "years_experience", "languages", "state", "lga", "willing_to_relocate", "availability", "verified", "listing"]

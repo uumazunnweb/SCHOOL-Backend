@@ -7,7 +7,7 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = Account
         fields = ["id", "member_number", "full_name", "email", "phone", "email_verified", "phone_verified", "account_type",
-                  "status", "must_change_password", "language", "dob", "gender", "address", "bio", "photo", "date_joined"]
+                  "status", "is_platform_owner", "must_change_password", "language", "dob", "gender", "address", "bio", "photo", "date_joined"]
         read_only_fields = fields
 
 
@@ -19,10 +19,11 @@ class ProfileUpdateSerializer(serializers.ModelSerializer):
 
 class RegisterSerializer(serializers.Serializer):
     full_name = serializers.CharField(max_length=200)
-    email = serializers.EmailField(required=False, allow_blank=True)
-    phone = serializers.CharField(required=False, allow_blank=True, max_length=25)
+    email = serializers.EmailField(required=False, allow_blank=True)           # optional
+    phone = serializers.CharField(max_length=25)                                # required
+    address = serializers.CharField(max_length=300)                             # required
     password = serializers.CharField(write_only=True, max_length=128)
-    account_type = serializers.ChoiceField(choices=["person", "teacher"], default="person")
+    # No account_type here: everybody registers as a plain member. Roles are given only by the school admin.
     confirm_not_duplicate = serializers.BooleanField(required=False, default=False)
 
 

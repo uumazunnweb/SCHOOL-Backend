@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from core.errors import not_found
 from m02_memberships.views import SchoolView
 
-from .models import Announcement, AnnouncementReceipt, EmergencyAck, EmergencyAlert, Request
+from .models import AnnouncementReceipt, EmergencyAck, EmergencyAlert, Request
 
 
 class AnnouncementMine(SchoolView):

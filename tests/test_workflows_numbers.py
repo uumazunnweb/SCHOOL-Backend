@@ -3,7 +3,6 @@ import threading
 import pytest
 
 from core import numbers
-from core.errors import ApiError
 from core.workflow import StateMachine
 
 

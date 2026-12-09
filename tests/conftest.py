@@ -1,12 +1,21 @@
 import pytest
 from rest_framework.test import APIClient
 
-from core.tenancy import bypass_tenancy, school_context
+from core.tenancy import bypass_tenancy
 
 
 @pytest.fixture(autouse=True)
 def _enable_db(db):
     pass
+
+
+@pytest.fixture(autouse=True)
+def _fresh_throttle_cache():
+    """Login/register are rate limited; each test starts with a clean counter."""
+    from django.core.cache import cache
+    cache.clear()
+    yield
+    cache.clear()
 
 
 def make_school(name, code, owner_email):

@@ -1,6 +1,5 @@
 from django.db import transaction
 
-from core.audit import audit
 from core.errors import ApiError
 
 

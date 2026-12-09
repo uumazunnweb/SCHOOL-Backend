@@ -4,10 +4,10 @@ from core.notify import notify
 def resolve_audience(school, aud):
     """audience: {"all": true} | {"classes": [...]} | {"parents_of_classes": [...]} | {"roles": [...]} | {"students": [...]} | {"campus": id}
     Returns a set of Account objects. Always limited to this school."""
+    from core.tenancy import bypass_tenancy
     from m02_memberships.models import Membership
     from m08_students.models import Student
     from m09_family.models import StudentGuardian
-    from core.tenancy import bypass_tenancy
     aud = aud or {}
     accounts = {}
     with bypass_tenancy():

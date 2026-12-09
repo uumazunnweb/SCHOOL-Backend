@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: school-ecosystem-api
+    name: darussahaba-api
     runtime: python
     plan: starter
     buildCommand: "./build.sh"
@@ -15,7 +15,8 @@ services:
       - {key: CORS_ALLOWED_ORIGINS, sync: false}
       - {key: CSRF_TRUSTED_ORIGINS, sync: false}
       - {key: FRONTEND_URL, sync: false}
-      - {key: APP_PREFIX, value: UMZ}
+      - {key: APP_PREFIX, value: DAR}
+      - {key: SCHOOL_NAME, value: DARUSSAHABA}
       - {key: OWNER_EMAIL, sync: false}
       - {key: OWNER_PHONE, sync: false}
       - {key: OWNER_INITIAL_PASSWORD, sync: false}

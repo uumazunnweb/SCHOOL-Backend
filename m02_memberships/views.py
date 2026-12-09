@@ -1,3 +1,4 @@
+from django.db.models import Q as models_Q
 from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.response import Response
@@ -6,12 +7,12 @@ from rest_framework.views import APIView
 from core.audit import audit
 from core.errors import ApiError, forbidden, not_found
 from core.pagination import paginate_list
-from core.permission_codes import scope_for
 from core.permissions import SchoolAccess
-from core.tenancy import bypass_tenancy, school_context
+from core.tenancy import bypass_tenancy
 
 from . import services
 from .models import Invitation, Membership, Role
+from .templates import INVITABLE_ROLES
 
 
 class InvitationSerializer(serializers.ModelSerializer):
@@ -130,6 +131,102 @@ class MemberList(SchoolView):
         p = StandardPagination()
         page = p.paginate_queryset(qs.order_by("account__full_name"), request)
         return p.get_paginated_response(data(page))
+
+
+ASSIGNABLE_ROLES = INVITABLE_ROLES | {"student", "parent"}
+
+
+def _person_row(acc, mem):
+    roles = [r.key for r in mem.roles.all()] if mem else []
+    return {"account_id": str(acc.pk), "member_number": acc.member_number, "full_name": acc.full_name,
+            "phone": acc.phone, "email": acc.email, "address": acc.address, "registered_at": acc.date_joined,
+            "membership_id": str(mem.pk) if mem else None, "membership_status": mem.status if mem else None,
+            "roles": roles, "state": "member" if (mem and roles and mem.status != "ARCHIVED") else "pending"}
+
+
+class PeopleList(SchoolView):
+    """Everybody who registered, with their role in this school. `state=pending` = registered but not yet given a role."""
+    perm = {"GET": "members.member.view"}
+
+    def get(self, request, school_id):
+        from m01_identity.models import Account
+        qs = Account.objects.filter(is_platform_owner=False)
+        q = (request.query_params.get("q") or "").strip()
+        if q:
+            qs = qs.filter(models_Q(full_name__icontains=q) | models_Q(phone__icontains=q) |
+                           models_Q(member_number__icontains=q) | models_Q(email__icontains=q))
+        mems = {m.account_id: m for m in Membership.objects.filter(school=request.school).prefetch_related("roles")}
+        want = request.query_params.get("state")
+        role = request.query_params.get("role")
+        rows = []
+        for acc in qs.order_by("-date_joined"):
+            row = _person_row(acc, mems.get(acc.pk))
+            if want in ("pending", "member") and row["state"] != want:
+                continue
+            if role and role not in row["roles"]:
+                continue
+            rows.append(row)
+        return paginate_list(request, rows)
+
+
+def _target(request, account_id):
+    from m01_identity.models import Account
+    acc = Account.objects.filter(pk=account_id).first()
+    if not acc or acc.is_platform_owner:
+        raise not_found()
+    if acc.pk == request.user.pk:
+        raise ApiError("validation_error", "You cannot change your own role.")
+    mem = Membership.objects.filter(account=acc, school=request.school).prefetch_related("roles").first()
+    if mem and mem.roles.filter(key="principal").exists() and not request.user.is_platform_owner:
+        raise forbidden("Only the platform owner can change a Principal.")
+    return acc, mem
+
+
+class PersonAssignRole(SchoolView):
+    """Admin gives a registered person a role (for example Student -> Teacher). Their dashboard follows the role."""
+    perm = {"POST": "members.member.update"}
+
+    def post(self, request, school_id, account_id):
+        key = (request.data.get("role_key") or "").strip()
+        if key not in ASSIGNABLE_ROLES:
+            raise ApiError("validation_error", "Choose a valid role.", fields={"role_key": ["Invalid role."]})
+        acc, mem = _target(request, account_id)
+        role = Role.objects.filter(school=request.school, key=key).first()
+        if not role:
+            raise ApiError("validation_error", "This role does not exist in the school.", fields={"role_key": ["Unknown."]})
+        before = {"roles": [r.key for r in mem.roles.all()] if mem else [], "status": mem.status if mem else None}
+        with bypass_tenancy():
+            if mem is None:
+                mem = Membership.objects.create(account=acc, school=request.school, added_via="admin_assignment")
+            elif mem.status in ("ARCHIVED", "SUSPENDED") and request.data.get("reactivate", True):
+                mem.status, mem.ended_at, mem.status_reason = "ACTIVE", None, ""
+                mem.save()
+            mem.roles.set([role])
+        audit("membership.role_assigned", actor=request.user, school=request.school, obj=mem, before=before,
+              after={"roles": [key], "status": mem.status}, reason=str(request.data.get("reason", ""))[:300])
+        from core.notify import notify
+        notify(acc, "membership.role_assigned", school=request.school, title=f"{request.school.name}: {role.name}",
+               data={"school_id": str(request.school.pk), "role": key})
+        return Response(_person_row(acc, Membership.objects.filter(pk=mem.pk).prefetch_related("roles").first()))
+
+
+class PersonRevoke(SchoolView):
+    """Take the role away: the person goes back to the waiting state (still registered, sees no modules)."""
+    perm = {"POST": "members.member.update"}
+
+    def post(self, request, school_id, account_id):
+        acc, mem = _target(request, account_id)
+        if mem is None:
+            return Response(_person_row(acc, None))
+        before = {"roles": [r.key for r in mem.roles.all()], "status": mem.status}
+        with bypass_tenancy():
+            mem.roles.clear()
+            mem.status, mem.ended_at = "ARCHIVED", timezone.now()
+            mem.status_reason = str(request.data.get("reason", ""))[:300]
+            mem.save()
+        audit("membership.role_revoked", actor=request.user, school=request.school, obj=mem, before=before,
+              after={"roles": [], "status": "ARCHIVED"}, reason=mem.status_reason)
+        return Response(_person_row(acc, Membership.objects.filter(pk=mem.pk).prefetch_related("roles").first()))
 
 
 class MemberDetail(SchoolView):

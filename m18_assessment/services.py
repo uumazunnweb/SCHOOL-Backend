@@ -8,7 +8,7 @@ from django.db import transaction
 
 from core.audit import audit
 from core.errors import ApiError
-from m19_results import engine, understanding
+from m19_results import understanding
 
 STATUS_MAP = {"ABSENT": "ABSENT", "EXEMPT": "EXEMPT", "MISSING": "MISSING", "NOT_SUBMITTED": "NOT_SUBMITTED", "OK": "OK"}
 
